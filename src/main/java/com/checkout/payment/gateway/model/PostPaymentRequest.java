@@ -1,26 +1,33 @@
 package com.checkout.payment.gateway.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.io.Serializable;
 
 public class PostPaymentRequest implements Serializable {
 
-  @JsonProperty("card_number_last_four")
-  private int cardNumberLastFour;
+  @JsonProperty("card_number")
+  @Schema(example = "2222405343248877", description = "Full card number, 14-19 numeric characters")
+  private String cardNumber;
   @JsonProperty("expiry_month")
+  @Schema(example = "4", description = "Card expiry month, 1-12")
   private int expiryMonth;
   @JsonProperty("expiry_year")
+  @Schema(example = "2026", description = "Card expiry year, must not be in the past")
   private int expiryYear;
+  @Schema(example = "GBP", description = "ISO 4217 currency code (USD, GBP, EUR)")
   private String currency;
+  @Schema(example = "100", description = "Amount in minor currency units (e.g. 100 = 1.00)")
   private int amount;
-  private int cvv;
+  @Schema(example = "123", description = "Card CVV, 3-4 numeric characters")
+  private String cvv;
 
-  public int getCardNumberLastFour() {
-    return cardNumberLastFour;
+  public String getCardNumber() {
+    return cardNumber;
   }
 
-  public void setCardNumberLastFour(int cardNumberLastFour) {
-    this.cardNumberLastFour = cardNumberLastFour;
+  public void setCardNumber(String cardNumber) {
+    this.cardNumber = cardNumber;
   }
 
   public int getExpiryMonth() {
@@ -55,28 +62,26 @@ public class PostPaymentRequest implements Serializable {
     this.amount = amount;
   }
 
-  public int getCvv() {
+  public String getCvv() {
     return cvv;
   }
 
-  public void setCvv(int cvv) {
+  public void setCvv(String cvv) {
     this.cvv = cvv;
-  }
-
-  @JsonProperty("expiry_date")
-  public String getExpiryDate() {
-    return String.format("%d/%d", expiryMonth, expiryYear);
   }
 
   @Override
   public String toString() {
+    String maskedCard = cardNumber != null && cardNumber.length() >= 4
+        ? "****" + cardNumber.substring(cardNumber.length() - 4)
+        : "****";
     return "PostPaymentRequest{" +
-        "cardNumberLastFour=" + cardNumberLastFour +
+        "cardNumber='" + maskedCard + '\'' +
         ", expiryMonth=" + expiryMonth +
         ", expiryYear=" + expiryYear +
         ", currency='" + currency + '\'' +
         ", amount=" + amount +
-        ", cvv=" + cvv +
+        ", cvv='***'" +
         '}';
   }
 }
